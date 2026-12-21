@@ -1,65 +1,78 @@
-# Ex-5-INTERFACING-OF-STEPPER-MOTOR-WITH-ARM-PROCESSOR
-## AIM:
- 
 
-To write an embedded c program to interface STEPPER MOTOR with ARM processor LPC1768.
- 
-## COMPONENTS REQUIRED: 
-## HARDWARE:
-ARM LPC 1768 
+# STEPPER MOTOR INTERFACING USING RASPBERRY PI AND WOKWI
 
-STEPPER MOTOR.
+## AIM
+To interface and control a stepper motor using Raspberry Pi through Wokwi simulation.
 
+## COMPONENTS REQUIRED
 
-## SOFTWARE:
-KEIL MICRO VISION 4.0 IDE
+### HARDWARE:
+- Raspberry Pi Pico
+- Stepper Motor (28BYJ-48)
+- ULN2003 Motor Driver
+- Jumper Wires
 
+### SOFTWARE:
+- Wokwi Simulator
+- MicroPython
 
-## PROCEDURE:
+## PIN CONNECTIONS
 
-⮚	Open the Keil software and select the New uvision project from Project Menu as shown below.
-⮚	Browse to your project folder and provide the project name and click on save.
+| ULN2003 Driver | Raspberry Pi Pico |
+|---|---|
+| IN1 | GP2 |
+| IN2 | GP3 |
+| IN3 | GP4 |
+| IN4 | GP5 |
+| VCC | VBUS (5V) |
+| GND | GND |
 
-⮚	Once the project is saved a new pop up “Select Device for Target” opens, Select the controller (NXP: LPC1768) from NXP (founded by philips) and click on OK.
-⮚	Select the controller (NXP: LPC1768) and click on OK.
+Connect the stepper motor to the ULN2003 driver.
 
-⮚	As LPC1768 needs the startup code, click on Yes option to include the LPC17xx Startup file.
-⮚	Create a new file by file → new to write the program.
+## CIRCUIT DIAGRAM
 
-⮚	Type the code.
- 
-⮚	After typing the code save the file as main.c eg. (abc.c).
-⮚	Right click target and Add the suitable files to source group1 and header for the project.
-⮚	Add the main.c along with system_LPC17xx.c.
-
-⮚	Build the project and fix the compiler errors/warnings if any.
-
-⮚	Code is compiled with no errors. The .bin file is still not generated.
-
-⮚	Right Click on Target Options to select the option for generating .bin file.
-
-⮚	Set IROM1 start address as 0x2000. Bootloader will be stored from 0x0000- 0x2000 so application should start from 0x2000
-⮚	Write	the	command	to	generate	the .bin file	from
-.axf file
-Command: fromelf --bin projectname.axf --output filename.bin
-
-⮚	in c/c++ → include paths → desktop (00-libfiles).
-
-⮚	.Bin file is generated after a rebuild.
-
-⮚	Check the project folder for the generated .Bin file.
-
-## ADD FILES:
-### Target1:
-### Source group1:
-Startuplpc17xx.s, main.c (t), delay.c (t), systemlpc17xx.c (t), gpio.c (t)
-### Header:
-Delay.h, stdutils.h, gp
+Create the circuit in Wokwi by connecting the Raspberry Pi Pico to the ULN2003 driver and stepper motor according to the pin connections.
 
 ## PROGRAM
 
+```python
+from machine import Pin, PWM, ADC
+from time import sleep_ms
+servo = PWM(Pin(15))
+servo.freq(50)
+pot = ADC(26)
+angle = 0
+direction = 1
+while True:
+    pulse = 500 + angle * 2000 // 180
+    servo.duty_u16(pulse * 65535 // 20000)
+    speed = pot.read_u16()
+    sleep_ms(200 - speed * 180 // 65535)  
+    angle += direction
+    if angle >= 180:
+        angle = 180
+        direction = -1
+    elif angle <= 0:
+        angle = 0
+        direction = 1
+```
+
+## PROCEDURE
+
+1. Open Wokwi Simulator.
+2. Create a new Raspberry Pi Pico project.
+3. Add a stepper motor and ULN2003 driver.
+4. Connect the driver input pins to GP2, GP3, GP4 and GP5.
+5. Connect the stepper motor to the ULN2003 driver.
+6. Write the MicroPython program in main.py.
+7. Start the simulation.
+8. Observe the continuous rotation of the stepper motor.
+
 ## OUTPUT
 
-## RESULT: 
-Thus interfacing STEPPER MOTOR with ARM processor LPC1768 is verified.
- 
+The stepper motor rotates continuously in one direction by energizing its coils sequentially.
+<img width="1050" height="589" alt="image" src="https://github.com/user-attachments/assets/8877a2f2-7301-410f-a095-cb6ddc27a478" />
+
+## RESULT
+
+Thus, the stepper motor was successfully interfaced with Raspberry Pi Pico and its rotation was controlled using MicroPython in Wokwi simulation.
